@@ -17,17 +17,33 @@ class RepairRequest:
         self.status = status
         self.worker = worker if worker else None
 
-    def assign_crew(self):
-        pass
+    def assign_crew(self, worker):
+        if self.status == 'в работе':
+            ans = 'Ошибка: заявка уже в работе.'
+        elif self.status == 'закрыта':
+            ans = 'Ошибка: заявка закрыта.'
+        elif not worker or not worker.strip():
+            ans = 'Ошибка: пустое имя бригады.'
+
+        else:
+            self.status = 'в работе'
+            self.worker = worker
+            ans = f'Успешно: Заявке {self.req_id} назначена бригада {self.worker}.'
+
+        return ans
 
     def close_req(self):
-        pass
+        self.status = 'закрыта'
     
     def fix_desc(self):
         pass
     
     def change_priority(self):
         pass
+
+    def showme(self):
+        l = [self.req_id, self.well, self.issue, self.prior, self.status, self.worker]
+        return l
 
 class RepairJournal:
     """
@@ -43,8 +59,12 @@ class RepairJournal:
     def register_req(self):
         pass
     
-    def find_req(self):
-        pass
+    def find_req(self, req_id):
+        ans = None
+        for request in self.orders:
+            if request.req_id == req_id:
+                ans = request
+        return ans
 
     #Дальше твое Асечкчкчкчкчкчк, пиши как хочешь
     def method7(self):

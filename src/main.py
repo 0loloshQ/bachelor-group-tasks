@@ -49,12 +49,20 @@ def main():
     choice = ''
     while choice != '0':
         menu()
-        choice = input()
+        choice = input('Введите номер команды:')
         if choice == '0':
             print('Выход...')
 
         elif choice == '1':
-            print('Назначение бригады...')
+            print('----- НАЗНАЧЕНИЕ БРИГАДЫ -----')
+            req_id = input('Введите номер заявки: ')
+            request = journal.find_req(req_id)
+            if request is None:
+                print('Ошибка: заявка с таким номером не найдена.') #!! ПЕРЕНЕСТИ ПРОВЕРКУ В ФУНКЦИЮ?
+            else:
+                worker = input('Введите бригаду: ')
+                ans = request.assign_crew(worker)
+                print(ans)
 
         elif choice == '2':
             print('Закрытие заявки...')
@@ -69,10 +77,25 @@ def main():
             print('Регистрация новой заявки...')
 
         elif choice == '6':
-            print('Поиск карточки по номеру...')
+            print('----- ПОИСК КАРТОЧКИ ПО НОМЕРУ -----')
+            req_id = input('Введите номер заявки: ')
+            request = journal.find_req(req_id)
+            if request is None:
+                ans = 'Ошибка: заявка с таким номером не найдена.'
+            else:
+                ans = (
+                    f'Номер заявки: {request.req_id}\n'
+                    f'Скважина: {request.well}\n'
+                    f'Описание заявки: {request.issue}\n'
+                    f'Приоритет: {request.prior}\n'
+                    f'Статус: {request.status}\n'
+                    f'Бригада: {request.worker if request.worker else "нет"}\n'
+                    )
+            print(ans)
+
 
         elif choice == '7':
-            print('Открытие заявки по скважине...')
+            print('Открытые заявки по скважине...')
 
         elif choice == '8':
             print('Удаление новой заявки...')
