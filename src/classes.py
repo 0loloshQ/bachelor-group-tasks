@@ -71,8 +71,15 @@ class RepairJournal:
             print('удаление отменено')
             return False
     
-    def method9(self):
-        pass
+    def sort_order(self, order):
+        return (order.prior != 'высокий', order.req_id) #сначала высокий приоритет,затем номер заявки
+    def queue_req(self):
+        result = []  
+        for order in self.orders:
+            if order.status != 'закрыта':
+                result.append(order) #все заявки,которые прошли,добавляем в список
+        result.sort(key=self.sort_order) #сортируем заявки с помощью первой функции
+        return result
     
     def method10(self):
         pass

@@ -88,7 +88,14 @@ def main():
             journal.del_req(req_id,ans)
         
         elif choice == '9':
-            print('Очередь заявок...')
+            print('----- ОЧЕРЕДЬ ОТКРЫТЫХ ЗАЯВОК -----')
+            result = journal.queue_req()
+            if len(result) == 0:
+                print('Открытых заявок нет')
+            else:
+                for order in result:
+                    print(order.req_id, order.well, order.issue,
+                          order.prior, order.status, sep=', ')
 
         elif choice == '10':
             print('Загрузка бригад...')
