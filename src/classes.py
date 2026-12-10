@@ -47,8 +47,12 @@ class RepairJournal:
         pass
 
     #Дальше твое Асечкчкчкчкчкчк, пиши как хочешь
-    def method7(self):
-        pass
+    def find_w(self, well):
+        result = []
+        for order in self.orders: #перебор всех заявок
+            if order.well == well and order.status == 'новая' or order.status == 'в работе':
+                result.append(order) 
+        return result
     
     def method8(self):
         pass

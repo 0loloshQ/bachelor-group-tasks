@@ -49,7 +49,7 @@ def main():
     choice = ''
     while choice != '0':
         menu()
-        choice = input()
+        choice = input('Введите номер команды: ')
         if choice == '0':
             print('Выход...')
 
@@ -72,7 +72,14 @@ def main():
             print('Поиск карточки по номеру...')
 
         elif choice == '7':
-            print('Открытие заявки по скважине...')
+            print('-----ОТКРЫТЫЕ ЗАЯВКИ ПО СКВАЖИНЕ-----')
+            well = input('Введите номер скважины: ')
+            result = journal.find_w(well)
+            if len(result) == 0:
+                print('открытые заявки не найдены')
+            else:
+                for order in result:
+                    print(order.req_id, order.well, order.issue, order.prior, order.status, sep=", ")
 
         elif choice == '8':
             print('Удаление новой заявки...')
