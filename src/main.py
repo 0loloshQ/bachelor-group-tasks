@@ -27,17 +27,32 @@ def menu():
         print(f'|{com:^{size}}|')
     print(line)
 
-def ask_request(journal):
-    req_id = input('Введите номер заявки: ').strip().upper()
+def ask_request(journal: RepairJournal) -> RepairRequest | None:
+    '''
+    ## Поиск заявки по заданному номеру заявки.
+    Получает объект класса `RepairJournal`, запрашивает номер заявки и возвращает заявку класса `RepairRequest` либо `None`.
+    ### **Параметры:**
+    - `journal` - объекта класса `RepairJournal`.
+    '''
+    req_id = input('Введите номер заявки: ')
     request = journal.find_req(req_id)
     if request is None:
         print('Ошибка: заявка с таким номером не найдена.')
     return request
 
+def save_to_file(journal: RepairJournal):
+    columns = ['ticket_id', 'well_id', 'issue', 'priority', 'status', 'worker']
+    rows = [req.showme() for req in journal.orders]
+    table = pd.DataFrame(rows, columns=columns)
+    table.to_csv('data/state.csv', index = False)
 
 
 def main():
-    file = pd.read_csv('data/seed.csv').fillna("")
+    try:
+        file = pd.read_csv('data/state.csv').fillna("")
+    except FileNotFoundError:
+        file = pd.read_csv('data/seed.csv').fillna("")
+        file.to_csv('data/state.csv', index = False)
 
     ids = list(file['ticket_id'])
     wells = list(file['well_id'])
@@ -53,6 +68,7 @@ def main():
 
     choice = ''
     while choice != '0':
+        ans = ''
         menu()
         choice = input('Введите номер команды: ').strip()
         if choice == '0':
@@ -133,6 +149,9 @@ def main():
 
         else:
             print('Неверный ввод!')
+
+        if 'Успешно' in ans:
+            save_to_file(journal)
 
 
 
