@@ -82,8 +82,11 @@ def main():
                     print(order.req_id, order.well, order.issue, order.prior, order.status, sep=", ")
 
         elif choice == '8':
-            print('Удаление новой заявки...')
-
+            print('-----УДАЛЕНИЕ НОВОЙ ЗАЯВКИ-----')
+            req_id = input('Введите номер заявки: ')
+            ans = input('подтвердите удаление(да/нет): ')
+            journal.del_req(req_id,ans)
+        
         elif choice == '9':
             print('Очередь заявок...')
 

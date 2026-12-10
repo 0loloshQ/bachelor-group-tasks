@@ -50,12 +50,26 @@ class RepairJournal:
     def find_w(self, well):
         result = []
         for order in self.orders: #перебор всех заявок
-            if order.well == well and order.status == 'новая' or order.status == 'в работе':
+            if order.well == well and (order.status == 'новая' or order.status == 'в работе'):
                 result.append(order) 
         return result
     
-    def method8(self):
-        pass
+    def del_req(self, req_id, ans):
+        if ans == 'да':  
+            for order in self.orders:  #перебор заявки
+                if order.req_id == req_id:  #ищем заявку по номеру
+                    if order.status == 'новая':  
+                        self.orders.remove(order)
+                        print('заявка успешно удалена')
+                        return True
+                    else:
+                        print('удалить можно только новую заявку')
+                        return False
+            print('заявка не найдена')
+            return False
+        else:
+            print('удаление отменено')
+            return False
     
     def method9(self):
         pass
