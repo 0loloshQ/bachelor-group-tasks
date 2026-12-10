@@ -50,8 +50,21 @@ class RepairRequest:
             ans = f'Успешно: изменено описание заявки {self.req_id}.'
         return ans
     
-    def change_priority(self):
-        pass
+    def change_priority(self, prior):
+        if self.status == 'закрыта':
+            ans = 'Ошибка: заявка закрыта.'
+        elif not prior or not prior.strip():
+            ans = 'Ошибка: пустой приоритет заявки.'
+        else:
+            prior = prior.strip().lower()
+            if prior not in ('обычный', 'высокий'):
+                ans = 'Ошибка: недопустимый приоритет заявки.'
+            elif prior == self.prior:
+                ans = f'Приоритет не изменился: у заявки {self.req_id} уже установлен приоритет {self.prior}.'
+            else:
+                self.prior = prior
+                ans = f'Успешно: изменен приоритет заявки {self.req_id}.'
+        return ans
 
     def showme(self):
         l = [self.req_id, self.well, self.issue, self.prior, self.status, self.worker]
@@ -68,10 +81,26 @@ class RepairJournal:
     def __init__(self, orders=None):
         self.orders = list(orders) if orders else [] #КОПИЯ журнала, чтобы на всякий случай
 
-    def register_req(self):
-        pass
+    def register_req(self, req_id, well, issue, prior):
+        if not (req_id and req_id.strip() and well and well.strip() and issue and issue.strip() and prior and prior.strip()):
+            ans = 'Ошибка: все поля должны быть заполнены.'
+        else:
+            req_id = req_id.strip().upper()
+            well = well.strip().upper()
+            issue = issue.strip()
+            prior = prior.strip().lower()
+            if self.find_req(req_id) is not None:
+                ans = f'Ошибка: заявка с номером {req_id} уже существует.'
+            elif prior not in ('обычный', 'высокий'):
+                ans = 'Ошибка: недопустимый приоритет заявки.'
+            else:
+                req = RepairRequest(req_id, well, issue, prior)
+                self.orders.append(req)
+                ans = f'Успешно: создана заявка с номером {req_id}.'
+        return ans
     
     def find_req(self, req_id):
+        req_id = req_id.strip().upper() if req_id else ''
         ans = None
         for request in self.orders:
             if request.req_id == req_id:

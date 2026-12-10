@@ -54,7 +54,7 @@ def main():
     choice = ''
     while choice != '0':
         menu()
-        choice = input('Введите номер команды:').strip()
+        choice = input('Введите номер команды: ').strip()
         if choice == '0':
             print('Выход...')
 
@@ -82,10 +82,21 @@ def main():
                 print(ans)
 
         elif choice == '4':
-            print('Изменение приоритета...')
+            print('----- ИЗМЕНЕНИЕ ПРИОРИТЕТА -----')
+            request = ask_request(journal)
+            if request:
+                prior = input(f'Введите новый приоритет заявки {request.req_id}: ')
+                ans = request.change_priority(prior)
+                print(ans)
 
         elif choice == '5':
-            print('Регистрация новой заявки...')
+            print('----- РЕГИСТРАЦИЯ НОВОЙ ЗАЯВКИ ------')
+            req_id = input('Введите номер новой заявки: ')
+            well = input('Введите номер скважины: ')
+            issue = input('Введите описание новой заявки: ')
+            prior = input('Введите приоритет новой заявки: ')
+            ans = journal.register_req(req_id, well, issue, prior)
+            print(ans)
 
         elif choice == '6':
             print('----- ПОИСК КАРТОЧКИ ПО НОМЕРУ -----')
