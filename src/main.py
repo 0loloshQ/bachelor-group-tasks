@@ -27,48 +27,59 @@ def menu():
         print(f'|{com:^{size}}|')
     print(line)
 
+def ask_request(journal):
+    req_id = input('Введите номер заявки: ').strip().upper()
+    request = journal.find_req(req_id)
+    if request is None:
+        print('Ошибка: заявка с таким номером не найдена.')
+    return request
 
-    
+
 
 def main():
     file = pd.read_csv('data/seed.csv').fillna("")
+
     ids = list(file['ticket_id'])
     wells = list(file['well_id'])
     issues = list(file['issue'])
     priors = list(file['priority'])
     statuses = list(file['status'])
     workers = list(file['worker'])
-
     orders = []
     for i in range(len(ids)):
         request = RepairRequest(ids[i], wells[i], issues[i], priors[i], statuses[i], workers[i])
         orders.append(request)
-
     journal = RepairJournal(orders)
 
     choice = ''
     while choice != '0':
         menu()
-        choice = input('Введите номер команды:')
+        choice = input('Введите номер команды:').strip()
         if choice == '0':
             print('Выход...')
 
         elif choice == '1':
             print('----- НАЗНАЧЕНИЕ БРИГАДЫ -----')
-            req_id = input('Введите номер заявки: ')
-            request = journal.find_req(req_id)
-            if request is None:
-                print('Ошибка: заявка с таким номером не найдена.') #!! ПЕРЕНЕСТИ ПРОВЕРКУ В ФУНКЦИЮ?
-            else:
+            request = ask_request(journal)
+            if request:
                 worker = input('Введите бригаду: ')
-                ans = request.assign_crew(worker)
+                ans = request.assign_crew(worker) 
                 print(ans)
 
         elif choice == '2':
-            print('Закрытие заявки...')
-
+            print('----- ЗАКРЫТИЕ ЗАЯВКИ -----')
+            request = ask_request(journal)
+            if request:
+                ans = request.close_req()
+                print(ans)
+                
         elif choice == '3':
-            print('Исправление описания...')
+            print('----- ИСПРАВЛЕНИЕ ОПИСАНИЯ -----')
+            request = ask_request(journal)
+            if request:
+                issue = input(f'Введите новое описание заявки {request.req_id}: ')
+                ans = request.fix_desc(issue)
+                print(ans)
 
         elif choice == '4':
             print('Изменение приоритета...')
@@ -78,11 +89,8 @@ def main():
 
         elif choice == '6':
             print('----- ПОИСК КАРТОЧКИ ПО НОМЕРУ -----')
-            req_id = input('Введите номер заявки: ')
-            request = journal.find_req(req_id)
-            if request is None:
-                ans = 'Ошибка: заявка с таким номером не найдена.'
-            else:
+            request = ask_request(journal)
+            if request:
                 ans = (
                     f'Номер заявки: {request.req_id}\n'
                     f'Скважина: {request.well}\n'
@@ -91,7 +99,7 @@ def main():
                     f'Статус: {request.status}\n'
                     f'Бригада: {request.worker if request.worker else "нет"}\n'
                     )
-            print(ans)
+                print(ans)
 
 
         elif choice == '7':
@@ -114,6 +122,7 @@ def main():
 
         else:
             print('Неверный ввод!')
+
 
 
 if __name__ == '__main__':

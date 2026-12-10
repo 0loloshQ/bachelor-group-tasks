@@ -24,19 +24,31 @@ class RepairRequest:
             ans = 'Ошибка: заявка закрыта.'
         elif not worker or not worker.strip():
             ans = 'Ошибка: пустое имя бригады.'
-
         else:
             self.status = 'в работе'
-            self.worker = worker
-            ans = f'Успешно: Заявке {self.req_id} назначена бригада {self.worker}.'
-
+            self.worker = worker.strip()
+            ans = f'Успешно: заявке {self.req_id} назначена бригада {self.worker}.'
         return ans
 
     def close_req(self):
-        self.status = 'закрыта'
+        if self.status == 'в работе':
+            self.status = 'закрыта'
+            ans = f'Успешно: заявка {self.req_id} закрыта.'
+        else:
+            ans = f'Ошибка: заявка не находится в работе.'
+        return ans
     
-    def fix_desc(self):
-        pass
+    def fix_desc(self, issue):
+        if self.status == 'в работе':
+            ans = 'Ошибка: заявка уже в работе.'
+        elif self.status == 'закрыта':
+            ans = 'Ошибка: заявка закрыта.'
+        elif not issue or not issue.strip():
+            ans = 'Ошибка: пустое описание заявки.'
+        else:
+            self.issue = issue.strip()
+            ans = f'Успешно: изменено описание заявки {self.req_id}.'
+        return ans
     
     def change_priority(self):
         pass
