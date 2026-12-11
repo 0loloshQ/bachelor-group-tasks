@@ -131,7 +131,7 @@ def main():
 
         elif choice == '7':
             print('-----ОТКРЫТЫЕ ЗАЯВКИ ПО СКВАЖИНЕ-----')
-            well = input('Введите номер скважины: ')
+            well = input('Введите номер скважины: ').strip().upper()
             if len(well)!= 3 or not well.startswith('W') or not well[1:].isdigit():
                 print('Ошибка: формат W01')
             else:
@@ -145,14 +145,15 @@ def main():
         elif choice == '8':
             print('-----УДАЛЕНИЕ НОВОЙ ЗАЯВКИ-----')
             req_id = input('Введите номер заявки: ').strip().upper()
-            if len(req_id) != 3 or not req_id.startswith('R') or not req_id[1:].isdigit():
+            if len(req_id) < 2 or not req_id.startswith('R') or not req_id[1:].isdigit():
                 print('Ошибка: используйте формат R01')
             else:
-                ans = input('подтвердите удаление(да/нет): ')
-                if ans not in ['да', 'нет']:
+                confirm = input('подтвердите удаление(да/нет): ').strip().lower()
+                if confirm not in ['да', 'нет']:
                     print('Ошибка: введите только да или нет')
                 else:
-                    journal.del_req(req_id,ans)
+                    ans = journal.del_req(req_id, confirm)
+                    print(ans)
         
         elif choice == '9':
             print('----- ОЧЕРЕДЬ ОТКРЫТЫХ ЗАЯВОК -----')
@@ -196,7 +197,8 @@ def main():
                 if len(result) == 0:
                     print('Заявки для перевода не найдены')
                 else:
-                    print('Переведены заявки:', ', '.join(result))
+                    ans = f'Успешно: переведены заявки: {', '.join(result)}'
+                    print(ans)
 
         else:
             print('Неверный ввод!')

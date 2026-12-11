@@ -18,6 +18,7 @@ class RepairRequest:
         self.status = status
         self.worker = worker if worker else None
 
+    #1
     def assign_crew(self, worker):
         '''
         ## Назначение бригады.
@@ -37,6 +38,7 @@ class RepairRequest:
             ans = f'Успешно: заявке {self.req_id} назначена бригада {self.worker}.'
         return ans
 
+    #2
     def close_req(self):
         '''
         ## Закрытие заявки.
@@ -48,7 +50,8 @@ class RepairRequest:
         else:
             ans = f'Ошибка: заявка не находится в работе.'
         return ans
-    
+
+    #3
     def fix_desc(self, issue):
         '''
         ## Изменение описания заявки.
@@ -66,7 +69,8 @@ class RepairRequest:
             self.issue = issue.strip()
             ans = f'Успешно: изменено описание заявки {self.req_id}.'
         return ans
-    
+
+    #4
     def change_priority(self, prior):
         '''
         ## Изменение приоритета.
@@ -108,6 +112,7 @@ class RepairJournal:
     def __init__(self, orders: list[RepairRequest] | None =None):
         self.orders = list(orders) if orders else [] #КОПИЯ журнала, чтобы на всякий случай
 
+    #5
     def register_req(self, req_id, well, issue, prior):
         '''
         ## Регистрация новой заявки.
@@ -134,7 +139,8 @@ class RepairJournal:
                 self.orders.append(req)
                 ans = f'Успешно: создана заявка с номером {req_id}.'
         return ans
-    
+
+    #6
     def find_req(self, req_id):
         '''
         ## Поиск заявки.
@@ -150,30 +156,32 @@ class RepairJournal:
         return ans
 
     #Дальше твое Асечкчкчкчкчкчк, пиши как хочешь
-    def find_w(self, well):      
+    #7
+    def find_w(self, well):
+        well = well.strip().upper() if well else ''
         result = []
         for order in self.orders: #перебор всех заявок
             if order.well == well and (order.status == 'новая' or order.status == 'в работе'):
                 result.append(order) 
         return result
-    
+
+    #8
     def del_req(self, req_id, ans):
+        req_id = req_id.strip().upper() if req_id else ''
+        ans = ans.strip().lower() if req_id else ''
         if ans == 'да':  
             for order in self.orders:  #перебор заявки
                 if order.req_id == req_id:  #ищем заявку по номеру
                     if order.status == 'новая':  
                         self.orders.remove(order)
-                        print('заявка успешно удалена')
-                        return True
+                        return f'Успешно: заявка {req_id} успешно удалена'
                     else:
-                        print('удалить можно только новую заявку')
-                        return False
-            print('заявка не найдена')
-            return False
+                        return 'Ошибка: удалить можно только новую заявку'
+            return 'Ошибка: заявка не найдена'
         else:
-            print('удаление отменено')
-            return False
+            return 'Удаление отменено'
     
+    #9
     def sort_order(self, order):
         return (order.prior != 'высокий', order.req_id) #сначала высокий приоритет,затем номер заявки
     def queue_req(self):
@@ -183,14 +191,16 @@ class RepairJournal:
                 result.append(order) #все заявки,которые прошли,добавляем в список
         result.sort(key=self.sort_order) #сортируем заявки с помощью первой функции
         return result
-    
+
+    #10
     def worker_load(self):
         result = []
         for order in self.orders:
             if order.status == 'в работе':
                 result.append(order.worker)
         return result
-    
+
+    #11
     def find_b_w(self):
         result = []  
         for order in self.orders:  
@@ -202,11 +212,14 @@ class RepairJournal:
                 if count >= 2 and order.well not in result:  
                     result.append(order.well) 
         return result 
-    
+
+    #12
     def transfer_req(self, old_worker, new_worker): #старая и новая бригада
+        old_worker = old_worker.strip() if old_worker else ''
+        new_worker = new_worker.strip() if new_worker else ''
         result = [] 
         for order in self.orders:  #перебор всех заявок
-            if order.worker == old_worker and order.status == 'в работе':
+            if order.status == 'в работе' and order.worker.upper() == old_worker.upper():
                 order.worker = new_worker  #меняем бригаду
                 result.append(order.req_id)  
         return result
