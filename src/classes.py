@@ -47,7 +47,7 @@ class RepairJournal:
         pass
 
     #Дальше твое Асечкчкчкчкчкчк, пиши как хочешь
-    def find_w(self, well):
+    def find_w(self, well):      
         result = []
         for order in self.orders: #перебор всех заявок
             if order.well == well and (order.status == 'новая' or order.status == 'в работе'):
@@ -81,12 +81,30 @@ class RepairJournal:
         result.sort(key=self.sort_order) #сортируем заявки с помощью первой функции
         return result
     
-    def method10(self):
-        pass
+    def worker_load(self):
+        result = []
+        for order in self.orders:
+            if order.status == 'в работе':
+                result.append(order.worker)
+        return result
     
-    def method11(self):
-        pass
+    def find_b_w(self):
+        result = []  
+        for order in self.orders:  
+            if order.status == 'новая' or order.status == 'в работе':  #проверяем, открыта ли заявка
+                count = 0  #счётчик заявок
+                for other in self.orders:  #перебираем все заявки повторно
+                    if other.well == order.well and (other.status == 'новая' or other.status == 'в работе'):
+                        count += 1  
+                if count >= 2 and order.well not in result:  
+                    result.append(order.well) 
+        return result 
     
-    def method12(self):
-        pass
+    def transfer_req(self, old_worker, new_worker): #старая и новая бригада
+        result = [] 
+        for order in self.orders:  #перебор всех заявок
+            if order.worker == old_worker and order.status == 'в работе':
+                order.worker = new_worker  #меняем бригаду
+                result.append(order.req_id)  
+        return result
         

@@ -107,13 +107,38 @@ def main():
                           order.prior, order.status, sep=', ')
 
         elif choice == '10':
-            print('Загрузка бригад...')
+            print('-----ЗАГРУЗКА БРИГАД-----')
+            result = journal.worker_load()
+            if len(result) == 0:
+                print('Заявок в работе нет')
+            else:
+                for i in range(len(result)):
+                    if result[i] not in result[:i]:
+                        print(result[i], result.count(result[i]), sep=', ')
 
         elif choice == '11':
-            print('Скважины с 2 и более открытыми заявками...')
+            print('-----СКВАЖИНЫ С 2 И БОЛЕЕ ОТКРЫТЫМИ ЗАЯВКАМИ-----')
+            result = journal.find_b_w()
+            if len(result) == 0:
+                print('Таких скважин нет')
+            else:
+                for well in result:
+                    print(well)
 
         elif choice == '12':
-            print('Передача заявки другой бригаде...')
+            print('-----Передать заявки другой бригаде-----')
+            old_worker = input('Введите старую бригаду: ').strip().title()
+            new_worker = input('Введите новую бригаду: ').strip().title()
+            if old_worker == '' or new_worker == '':
+                print('Ошибка: название бригады не может быть пустым')
+            elif old_worker == new_worker:
+                print('Ошибка: выберите другую бригаду')
+            else:
+                result = journal.transfer_req(old_worker, new_worker)
+                if len(result) == 0:
+                    print('Заявки для перевода не найдены')
+                else:
+                    print('Переведены заявки:', ', '.join(result))
 
         else:
             print('Неверный ввод!')
