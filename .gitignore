@@ -8,3 +8,4 @@ token*.json
 data/state.csv
 .idea/
 .vscode/
+test.py
