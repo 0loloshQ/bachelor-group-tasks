@@ -74,18 +74,27 @@ def main():
         elif choice == '7':
             print('-----ОТКРЫТЫЕ ЗАЯВКИ ПО СКВАЖИНЕ-----')
             well = input('Введите номер скважины: ')
-            result = journal.find_w(well)
-            if len(result) == 0:
-                print('открытые заявки не найдены')
+            if len(well)!= 3 or not well.startswith('W') or not well[1:].isdigit():
+                print('Ошибка: формат W01')
             else:
-                for order in result:
-                    print(order.req_id, order.well, order.issue, order.prior, order.status, sep=", ")
+                result = journal.find_w(well)
+                if len(result) == 0:
+                    print('Открытые заявки не найдены')
+                else:
+                    for order in result:
+                        print(order.req_id, order.well, order.issue, order.prior, order.status, sep=", ")
 
         elif choice == '8':
             print('-----УДАЛЕНИЕ НОВОЙ ЗАЯВКИ-----')
-            req_id = input('Введите номер заявки: ')
-            ans = input('подтвердите удаление(да/нет): ')
-            journal.del_req(req_id,ans)
+            req_id = input('Введите номер заявки: ').strip().upper()
+            if len(req_id) != 3 or not req_id.startswith('R') or not req_id[1:].isdigit():
+                print('Ошибка: используйте формат R01')
+            else:
+                ans = input('подтвердите удаление(да/нет): ')
+                if ans not in ['да', 'нет']:
+                    print('Ошибка: введите только да или нет')
+                else:
+                    journal.del_req(req_id,ans)
         
         elif choice == '9':
             print('----- ОЧЕРЕДЬ ОТКРЫТЫХ ЗАЯВОК -----')
