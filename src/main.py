@@ -130,22 +130,73 @@ def main():
 
 
         elif choice == '7':
-            print('Открытые заявки по скважине...')
+            print('-----ОТКРЫТЫЕ ЗАЯВКИ ПО СКВАЖИНЕ-----')
+            well = input('Введите номер скважины: ')
+            if len(well)!= 3 or not well.startswith('W') or not well[1:].isdigit():
+                print('Ошибка: формат W01')
+            else:
+                result = journal.find_w(well)
+                if len(result) == 0:
+                    print('Открытые заявки не найдены')
+                else:
+                    for order in result:
+                        print(order.req_id, order.well, order.issue, order.prior, order.status, sep=", ")
 
         elif choice == '8':
-            print('Удаление новой заявки...')
-
+            print('-----УДАЛЕНИЕ НОВОЙ ЗАЯВКИ-----')
+            req_id = input('Введите номер заявки: ').strip().upper()
+            if len(req_id) != 3 or not req_id.startswith('R') or not req_id[1:].isdigit():
+                print('Ошибка: используйте формат R01')
+            else:
+                ans = input('подтвердите удаление(да/нет): ')
+                if ans not in ['да', 'нет']:
+                    print('Ошибка: введите только да или нет')
+                else:
+                    journal.del_req(req_id,ans)
+        
         elif choice == '9':
-            print('Очередь заявок...')
+            print('----- ОЧЕРЕДЬ ОТКРЫТЫХ ЗАЯВОК -----')
+            result = journal.queue_req()
+            if len(result) == 0:
+                print('Открытых заявок нет')
+            else:
+                for order in result:
+                    print(order.req_id, order.well, order.issue,
+                          order.prior, order.status, sep=', ')
 
         elif choice == '10':
-            print('Загрузка бригад...')
+            print('-----ЗАГРУЗКА БРИГАД-----')
+            result = journal.worker_load()
+            if len(result) == 0:
+                print('Заявок в работе нет')
+            else:
+                for i in range(len(result)):
+                    if result[i] not in result[:i]:
+                        print(result[i], result.count(result[i]), sep=', ')
 
         elif choice == '11':
-            print('Скважины с 2 и более открытыми заявками...')
+            print('-----СКВАЖИНЫ С 2 И БОЛЕЕ ОТКРЫТЫМИ ЗАЯВКАМИ-----')
+            result = journal.find_b_w()
+            if len(result) == 0:
+                print('Таких скважин нет')
+            else:
+                for well in result:
+                    print(well)
 
         elif choice == '12':
-            print('Передача заявки другой бригаде...')
+            print('-----Передать заявки другой бригаде-----')
+            old_worker = input('Введите старую бригаду: ').strip().title()
+            new_worker = input('Введите новую бригаду: ').strip().title()
+            if old_worker == '' or new_worker == '':
+                print('Ошибка: название бригады не может быть пустым')
+            elif old_worker == new_worker:
+                print('Ошибка: выберите другую бригаду')
+            else:
+                result = journal.transfer_req(old_worker, new_worker)
+                if len(result) == 0:
+                    print('Заявки для перевода не найдены')
+                else:
+                    print('Переведены заявки:', ', '.join(result))
 
         else:
             print('Неверный ввод!')
